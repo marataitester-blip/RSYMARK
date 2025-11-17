@@ -1,0 +1,5 @@
+{
+  "name": "AI Psychologist Chat",
+  "description": "An empathetic AI psychological consultant based on cognitive-behavioral therapy (CBT) and existential psychology principles. It supports users by helping them structure their thoughts and offering psychological techniques and recommendations in a supportive chat interface.",
+  "requestFramePermissions": []
+}
