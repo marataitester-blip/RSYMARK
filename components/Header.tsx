@@ -1,8 +1,13 @@
 
 import React from 'react';
 import BotIcon from './icons/BotIcon';
+import JournalIcon from './icons/JournalIcon';
 
-const Header: React.FC = () => {
+interface HeaderProps {
+    onToggleJournal: () => void;
+}
+
+const Header: React.FC<HeaderProps> = ({ onToggleJournal }) => {
   return (
     <header className="bg-white shadow-sm sticky top-0 z-10">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -15,6 +20,13 @@ const Header: React.FC = () => {
               AI Психолог-консультант
             </h1>
           </div>
+          <button
+            onClick={onToggleJournal}
+            className="p-2 rounded-full hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-primary"
+            aria-label="Открыть журнал"
+          >
+            <JournalIcon className="w-6 h-6 text-brand-text-secondary" />
+          </button>
         </div>
       </div>
     </header>

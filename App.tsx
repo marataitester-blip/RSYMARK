@@ -1,11 +1,13 @@
 
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { type Chat } from '@google/genai';
-import { type Message } from './types';
+import { type Message, type JournalEntry } from './types';
 import { createChatSession } from './services/geminiService';
+import * as journalService from './services/journalService';
 import Header from './components/Header';
 import ChatWindow from './components/ChatWindow';
 import ChatInput from './components/ChatInput';
+import JournalModal from './components/JournalModal';
 
 const App: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([
@@ -15,7 +17,13 @@ const App: React.FC = () => {
     },
   ]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isJournalOpen, setIsJournalOpen] = useState(false);
+  const [journalEntries, setJournalEntries] = useState<JournalEntry[]>([]);
   const chatRef = useRef<Chat | null>(null);
+
+  useEffect(() => {
+    setJournalEntries(journalService.getJournalEntries());
+  }, []);
 
   const sendMessage = useCallback(async (userInput: string) => {
     if (!userInput.trim()) return;
@@ -60,15 +68,31 @@ const App: React.FC = () => {
     }
   }, [messages]);
 
+  const handleSaveToJournal = (content: string) => {
+    journalService.saveJournalEntry(content);
+    setJournalEntries(journalService.getJournalEntries());
+  };
+
+  const handleDeleteJournalEntry = (id: number) => {
+    journalService.deleteJournalEntry(id);
+    setJournalEntries(journalService.getJournalEntries());
+  };
+
   return (
     <div className="flex flex-col h-screen bg-brand-bg font-sans">
-      <Header />
+      <Header onToggleJournal={() => setIsJournalOpen(!isJournalOpen)} />
       <main className="flex-1 overflow-y-auto">
-        <ChatWindow messages={messages} isLoading={isLoading} />
+        <ChatWindow messages={messages} isLoading={isLoading} onSaveToJournal={handleSaveToJournal} />
       </main>
       <footer className="bg-white/80 backdrop-blur-sm border-t border-gray-200">
         <ChatInput onSendMessage={sendMessage} isLoading={isLoading} />
       </footer>
+      <JournalModal
+        isOpen={isJournalOpen}
+        onClose={() => setIsJournalOpen(false)}
+        entries={journalEntries}
+        onDelete={handleDeleteJournalEntry}
+      />
     </div>
   );
 };
